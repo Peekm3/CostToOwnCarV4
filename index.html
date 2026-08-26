@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cost to Own a Car, True 5-Year Ownership Cost Calculator</title>
+<meta name="description" content="Compare what two used cars really cost to own, depreciation by brand, fuel, insurance, tires, brakes, repairs and financing. Free calculator.">
+<style>
+  :root{
+    --bg:#F6F8FA; --card:rgba(255,255,255,.92); --ink:#111820; --soft:#5A6672; --faint:#8A94A0;
+    --line:#E2E7EC; --brand:#0F5642; --brand-2:#1B8C6C;
+    --a:#2563A8; --b:#B4541F;
+    --font:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;font-family:var(--font)}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:26px 18px 70px}
+  h1{font-size:31px;line-height:1.15;margin:0 0 8px;letter-spacing:-0.02em;color:#0E2A38}
+  .sub{color:#33505F;margin:0 0 22px;font-size:16px;max-width:64ch}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;margin-bottom:16px;backdrop-filter:blur(9px);
+    box-shadow:0 10px 30px rgba(24,38,52,.13)}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:780px){.cols{grid-template-columns:1fr}}
+  .veh{border-top:4px solid var(--a)}
+  .veh.bb{border-top-color:var(--b)}
+  label{display:block;font-size:12px;font-weight:600;color:var(--soft);margin:10px 0 4px}
+  input,select{width:100%;padding:9px 10px;font-size:14px;
+    border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--brand-2);outline-offset:1px}
+  .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .r3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .hint{font-size:11.5px;color:var(--faint);margin-top:4px}
+  .shared{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .verdict{background:linear-gradient(180deg,#12604A,#0B4133);color:#fff;border-radius:14px;
+    padding:20px;margin-bottom:16px;backdrop-filter:blur(9px);
+    box-shadow:0 12px 34px rgba(10,50,40,.32)}
+  .verdict h2{margin:0 0 4px;font-size:22px}
+  .big{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin:4px 0}
+  .verdict p{margin:0;opacity:.92;font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:800}
+  tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:none;font-size:15px}
+  .win{font-weight:800;color:var(--brand)}
+  .rng{display:block;font-size:11px;color:var(--faint);font-weight:400}
+  .bar{height:10px;border-radius:5px;background:#EDF1F5;overflow:hidden;display:flex;margin-top:5px}
+  .bar span{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--soft);margin-top:12px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  .note{font-size:13px;color:#5A4A2A;background:#FCF8EC;border:1px solid #EADFC4;border-radius:10px;padding:12px 14px;margin-top:14px}
+  .risk{font-size:13px;background:#F4F1FA;border:1px solid #DED6EE;color:#463A63;border-radius:10px;padding:12px 14px;margin-top:10px}
+  .cta{background:var(--brand);color:#fff;border:none;border-radius:10px;
+    padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer}
+  .cta:hover{background:#0B4133}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--brand)}
+  .faq h4{margin:16px 0 4px;font-size:15px}
+  .faq p{margin:0;color:var(--soft);font-size:14px}
+  /* Consent dialog for the insurance handoff. The markup existed but had no
+     styling, so opening it dropped an unpositioned block at the foot of the page. */
+  .modal-back{position:fixed;inset:0;z-index:50;background:rgba(14,30,42,.55);
+    align-items:center;justify-content:center;padding:18px}
+  .modal{background:#fff;border-radius:14px;padding:22px;max-width:460px;width:100%;
+    box-shadow:0 24px 60px rgba(10,24,36,.35);max-height:90vh;overflow:auto}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end}
+  .btn-soft{background:#EEF1F4;color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn-soft:hover{background:#E2E7EC}
+
+
+  /* Background scene: a car and driver rendered as soft shapes and blurred, so
+     it reads as a photograph without depending on any external image file. */
+  body::before{
+    content:'';position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(140% 90% at 50% 8%, #DCE6EE 0%, #C3D2DE 42%, #A9BCCB 70%, #91A6B8 100%);
+  }
+  body::after{
+    content:'';position:fixed;inset:-8%;z-index:-1;
+    background-image:
+      /* windscreen glow */
+      radial-gradient(22% 15% at 47% 44%, rgba(255,255,255,.85), transparent 70%),
+      /* driver head and shoulders */
+      radial-gradient(4.4% 6.4% at 44% 43%, rgba(52,64,76,.95), transparent 72%),
+      radial-gradient(9% 7% at 44% 53%, rgba(52,64,76,.85), transparent 72%),
+      /* cabin and roofline */
+      radial-gradient(30% 20% at 50% 42%, rgba(38,52,66,.75), transparent 76%),
+      /* body of the car */
+      radial-gradient(46% 20% at 50% 60%, rgba(30,44,58,.88), transparent 74%),
+      /* wheels */
+      radial-gradient(7% 9% at 27% 70%, rgba(18,26,34,.92), transparent 68%),
+      radial-gradient(7% 9% at 73% 70%, rgba(18,26,34,.92), transparent 68%),
+      /* road and horizon */
+      linear-gradient(180deg, transparent 62%, rgba(46,58,70,.55) 78%, rgba(30,40,50,.7) 100%),
+      /* warm light from the left */
+      radial-gradient(60% 50% at 12% 22%, rgba(255,214,160,.45), transparent 70%);
+    background-repeat:no-repeat;
+    filter:blur(46px) saturate(1.05);
+    opacity:.55;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>What will this car <em>really</em> cost you?</h1>
+  <p class="sub">The sticker price is the smallest part of it. Compare two cars on everything you
+  actually pay, including the depreciation you only feel on the day you sell.</p>
+
+  <div class="cols">
+    <section class="card veh">
+      <div class="eyebrow">Car A</div>
+      <input id="nameA" type="text" value="Car A" aria-label="Name">
+      <div class="r3">
+        <div><label for="yrA">Year</label><select id="yrA"></select></div>
+        <div><label for="brandA">Make</label><select id="brandA"></select></div>
+        <div><label for="modelA">Model</label><select id="modelA"></select></div>
+      </div>
+      <label for="trimA">Engine / trim</label><select id="trimA"></select>
+      <div class="hint" id="epaA"></div>
+      <div id="hybA" style="display:none"><label for="eshareA">Share of miles driven on battery (%)</label><input id="eshareA" type="number" min="0" max="100" value="45"></div>
+      <div class="r3">
+        <div id="priceWrapA"><label for="priceA">Price</label><input id="priceA" type="number" min="0" inputmode="decimal" value="22000"></div>
+        <div><label for="odoA">Odometer</label><input id="odoA" type="number" min="0" inputmode="decimal" value="38000"></div>
+      </div>
+      <div class="r2">
+        <div><label for="typeA">Body / power</label>
+          <select id="typeA">
+            <option value="mainstream">Car / SUV (gas)</option>
+            <option value="truck">Pickup truck</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="ev">Electric</option>
+            <option value="sports">Sports car</option>
+          </select></div>
+        <div><label for="mpgA">MPG</label><input id="mpgA" type="number" min="1" inputmode="decimal" value="30"></div>
+      </div>
+      <div class="r2">
+        <div><label for="insA">Insurance / mo</label><input id="insA" type="number" min="0" inputmode="decimal" value="140"></div>
+        <div><label for="payA">How you're paying</label>
+          <select id="payA">
+            <option value="finance">Financing it</option>
+            <option value="cash">Paying cash</option>
+            <option value="lease">Leasing it</option>
+          </select></div>
+      </div>
+      <div id="finA">
+        <div class="r3">
+          <div><label for="downA">Down payment</label><input id="downA" type="number" min="0" inputmode="decimal" value="4000"></div>
+          <div><label for="aprA">Loan APR %</label><input id="aprA" type="number" min="0" inputmode="decimal" step="0.1" value="7.5"></div>
+          <div><label for="termA">Term (mo)</label><input id="termA" type="number" min="0" inputmode="decimal" value="60"></div>
+        </div>
+      </div>
+      <div id="leaseA" style="display:none">
+        <div class="r3">
+          <div><label for="lpayA">Payment / mo</label><input id="lpayA" type="number" min="0" inputmode="decimal" value="450"></div>
+          <div><label for="ltermA">Lease length (mo)</label><input id="ltermA" type="number" min="1" inputmode="decimal" value="36"></div>
+          <div><label for="ldueA">Due at signing</label><input id="ldueA" type="number" min="0" inputmode="decimal" value="3000"></div>
+        </div>
+        <div class="r3">
+          <div><label for="lallowA">Miles allowed / yr</label><input id="lallowA" type="number" min="0" inputmode="decimal" value="12000"></div>
+          <div><label for="lexcA">Excess mile fee</label><input id="lexcA" type="number" min="0" inputmode="decimal" step="0.01" value="0.25"></div>
+          <div><label for="lendA">Fee to hand it back</label><input id="lendA" type="number" min="0" inputmode="decimal" value="395"></div>
+        </div>
+        <div class="hint" id="lnoteA"></div>
+      </div>
+      <div class="hint" id="wA"></div>
+    </section>
+
+    <section class="card veh bb">
+      <div class="eyebrow">Car B</div>
+      <input id="nameB" type="text" value="Car B" aria-label="Name">
+      <div class="r3">
+        <div><label for="yrB">Year</label><select id="yrB"></select></div>
+        <div><label for="brandB">Make</label><select id="brandB"></select></div>
+        <div><label for="modelB">Model</label><select id="modelB"></select></div>
+      </div>
+      <label for="trimB">Engine / trim</label><select id="trimB"></select>
+      <div class="hint" id="epaB"></div>
+      <div id="hybB" style="display:none"><label for="eshareB">Share of miles driven on battery (%)</label><input id="eshareB" type="number" min="0" max="100" value="45"></div>
+      <div class="r3">
+        <div id="priceWrapB"><label for="priceB">Price</label><input id="priceB" type="number" min="0" inputmode="decimal" value="17000"></div>
+        <div><label for="odoB">Odometer</label><input id="odoB" type="number" min="0" inputmode="decimal" value="72000"></div>
+      </div>
+      <div class="r2">
+        <div><label for="typeB">Body / power</label>
+          <select id="typeB">
+            <option value="mainstream">Car / SUV (gas)</option>
+            <option value="truck">Pickup truck</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="ev">Electric</option>
+            <option value="sports">Sports car</option>
+          </select></div>
+        <div><label for="mpgB">MPG</label><input id="mpgB" type="number" min="1" inputmode="decimal" value="24"></div>
+      </div>
+      <div class="r2">
+        <div><label for="insB">Insurance / mo</label><input id="insB" type="number" min="0" inputmode="decimal" value="165"></div>
+        <div><label for="payB">How you're paying</label>
+          <select id="payB">
+            <option value="finance">Financing it</option>
+            <option value="cash">Paying cash</option>
+            <option value="lease">Leasing it</option>
+          </select></div>
+      </div>
+      <div id="finB">
+        <div class="r3">
+          <div><label for="downB">Down payment</label><input id="downB" type="number" min="0" inputmode="decimal" value="4000"></div>
+          <div><label for="aprB">Loan APR %</label><input id="aprB" type="number" min="0" inputmode="decimal" step="0.1" value="7.5"></div>
+          <div><label for="termB">Term (mo)</label><input id="termB" type="number" min="0" inputmode="decimal" value="60"></div>
+        </div>
+      </div>
+      <div id="leaseB" style="display:none">
+        <div class="r3">
+          <div><label for="lpayB">Payment / mo</label><input id="lpayB" type="number" min="0" inputmode="decimal" value="520"></div>
+          <div><label for="ltermB">Lease length (mo)</label><input id="ltermB" type="number" min="1" inputmode="decimal" value="36"></div>
+          <div><label for="ldueB">Due at signing</label><input id="ldueB" type="number" min="0" inputmode="decimal" value="3500"></div>
+        </div>
+        <div class="r3">
+          <div><label for="lallowB">Miles allowed / yr</label><input id="lallowB" type="number" min="0" inputmode="decimal" value="10000"></div>
+          <div><label for="lexcB">Excess mile fee</label><input id="lexcB" type="number" min="0" inputmode="decimal" step="0.01" value="0.25"></div>
+          <div><label for="lendB">Fee to hand it back</label><input id="lendB" type="number" min="0" inputmode="decimal" value="395"></div>
+        </div>
+        <div class="hint" id="lnoteB"></div>
+      </div>
+      <div class="hint" id="wB"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="eyebrow">Your situation</div>
+    <div class="shared">
+      <div><label for="zip">Your ZIP code</label><input id="zip" type="text" maxlength="5" inputmode="numeric" pattern="[0-9]*" value="90210">
+        <div class="hint" id="zipNote"></div></div>
+      <div><label for="years">Years you'll keep it</label><input id="years" type="number" min="1" inputmode="decimal" value="5"></div>
+      <div><label for="miles">Miles per year</label><input id="miles" type="number" min="0" inputmode="decimal" value="13500"></div>
+      <div><label for="driverAge">Driver age</label>
+        <select id="driverAge">
+          <option value="">Prefer not to say</option>
+          <option value="16-19">16 to 19</option>
+          <option value="20-24">20 to 24</option>
+          <option value="25-34" selected>25 to 34</option>
+          <option value="35-44">35 to 44</option>
+          <option value="45-54">45 to 54</option>
+          <option value="55-64">55 to 64</option>
+          <option value="65+">65 or older</option>
+        </select>
+        <div class="hint">Only used to pre-fill an insurance quote, if you choose to get one.</div>
+      </div>
+    </div>
+    <div class="hint" id="energyNote" style="margin-top:8px"></div>
+    <details style="margin-top:12px"><summary>Fine-tune the details</summary>
+      <div class="shared" style="margin-top:10px">
+        <div id="gasWrap"><label for="gas">Gas price per gallon</label><input id="gas" type="number" min="0" inputmode="decimal" step="0.01" value="4.09"></div>
+        
+        <div id="elecWrap"><label for="kwh">Electricity cost per kWh</label><input id="kwh" type="number" min="0" inputmode="decimal" step="0.01" value="0.17"></div>
+        <div><label for="tax">Sales tax %</label><input id="tax" type="number" min="0" inputmode="decimal" step="0.1" value="7.0"></div>
+        <div><label for="reg">Registration / yr</label><input id="reg" type="number" min="0" inputmode="decimal" value="180"></div>
+        <div><label for="sellAs">When you sell</label>
+          <select id="sellAs">
+            <option value="1.0">Private sale</option>
+            <option value="0.87">Trade in at a dealer</option>
+          </select></div>
+        <div><label for="oc">Investment return given up %</label><input id="oc" type="number" min="0" inputmode="decimal" step="0.5" value="6"></div>
+      </div>
+    </details>
+  </section>
+
+  <div id="verdict" class="verdict"></div>
+
+  <section class="card" id="insuranceCard">
+    <div class="eyebrow">The one cost you can change today</div>
+    <p style="margin:0 0 6px;font-size:15px" id="insLead"></p>
+    <p class="hint" style="margin:0 0 12px">We are not an insurance agency and we do not sell insurance.
+    This hands you off to a licensed comparison service.</p>
+    <button class="cta" id="quoteBtn">Compare insurance quotes</button>
+    <p class="hint" id="quoteNote"></p>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">Where every dollar goes</div>
+    <table id="tbl"></table>
+    <div id="barsBox"></div>
+    <div class="legend">
+      <span><i style="background:#2F6FB5"></i>Depreciation</span>
+      <span><i style="background:#8A5A2B"></i>Lease payments</span>
+      <span><i style="background:#C4761F"></i>Fuel</span>
+      <span><i style="background:#7A4FA3"></i>Insurance</span>
+      <span><i style="background:#1B8C6C"></i>Repairs</span>
+      <span><i style="background:#3E9AA8"></i>Tires &amp; brakes</span>
+      <span><i style="background:#B04A56"></i>Interest</span>
+      <span><i style="background:#6C7684"></i>Taxes &amp; fees</span>
+      <span><i style="background:#A0A8B2"></i>Lost investment growth</span>
+    </div>
+    <div id="keepBox" style="margin-top:18px"></div>
+    <div class="note" id="insight"></div>
+    <div class="risk" id="riskBox"></div>
+  </section>
+
+  <div id="qModal" class="modal-back" style="display:none">
+    <div class="modal">
+      <h3 style="margin:0 0 10px">Before you continue</h3>
+      <p style="margin:0 0 12px;font-size:14px;color:var(--soft)">
+        We will pass along only the details below so the quote form arrives pre-filled.
+        We do not ask for, collect or store your name, phone number or email address.
+      </p>
+      <div id="qSummary" style="font-size:13.5px;background:#F4F6F8;border:1px solid var(--line);
+           border-radius:10px;padding:12px 14px;margin-bottom:12px"></div>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--soft)">
+        Continuing opens a licensed insurance comparison partner in a new tab. Anything you enter
+        there, including contact details and any consent to be contacted, is between you and that
+        company under their own terms and privacy policy. We may be paid a referral fee.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-soft" id="qCancel">Cancel</button>
+        <button class="cta" id="qGo">Continue to quotes</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="card faq">
+    <div class="eyebrow">How this is calculated</div>
+    <details open><summary>Where the depreciation numbers come from</summary>
+      <p style="font-size:14px;color:var(--soft);margin-top:8px">Built on iSeeCars' 2026 study of about
+      950,000 five-year-old vehicles, which found an industry-average five-year depreciation of 41.8%.
+      Segment figures from the same study: electric 57.2%, hybrid 35.4%, pickup 34.2%. Make-level
+      adjustments are calibrated against published model results in that study. For example, the
+      Porsche 911 at 19.5%, Toyota Tacoma at 26.0% and Honda Civic at 30.2%. Beyond year five the
+      curve keeps falling at a steady rate rather than flattening out, which is what used prices
+      actually do: an average car is worth about 39% of its original price at ten years old.</p></details>
+    <h4>Why isn't the cheapest car the cheapest to own?</h4>
+    <p>Depreciation is usually the largest single cost and it's invisible until you sell. A car costing
+    $5,000 more that holds its value can easily be cheaper over five years than a bargain that
+    depreciates hard and needs expensive repairs.</p>
+    <h4>Why do you show a range for repairs?</h4>
+    <p>Because repair cost is the least predictable thing about owning a car, and the uncertainty grows
+    with age and complexity. A single confident number would be misleading on exactly the vehicles
+    where the risk is highest.</p>
+    <h4>How accurate is this?</h4>
+    <p>It's an estimate, not a quote. Use it to compare two options, that comparison is far more
+    reliable than either absolute figure.</p>
+  </section>
+
+  <p class="hint" style="text-align:center">Estimates for general information only, not financial advice.
+  Depreciation data adapted from the iSeeCars 2026 depreciation study.</p>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const money=n=>'$'+Math.round(n).toLocaleString();
+  const ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>ESC[c]);
+
+  // Value remaining by age for an average mainstream car. Recalibrated: the
+  // previous table flattened after year five and left a ten-year-old car at 46.9%
+  // of its original value, where reality is nearer 35-40%. It assumed a car loses
+  // a smaller SHARE of its remaining value each year, which only holds near the
+  // end of a car's life; mid-life the proportional loss is roughly constant.
+  // So 20% in year one, then a steady 7.6% of what is left each year to year
+  // twelve, easing as it nears its floor. Year five still lands on 58.28%, the
+  // iSeeCars 41.8% anchor the whole model is calibrated against.
+  const BASE=[1.0000,0.8000,0.7391,0.6828,0.6308,0.5828,0.5384,0.4974,0.4595,0.4245,
+              0.3922,0.3623,0.3348,0.3120,0.2933,0.2780];
+  function baseRet(a){
+    if(a<=0) return 1;
+    if(a>=BASE.length-1){
+      // Continue smoothly from where the table ends (2.5%/yr) and keep easing,
+      // so the curve never gets steeper with age. A fixed tail rate created a
+      // kink at the joint that broke exactly that guarantee.
+      const last=BASE[BASE.length-1];
+      let v=last, rate=0.950;
+      for(let y=BASE.length-1;y<a;y++){ v*=rate; rate=Math.min(0.995,rate+0.003); }
+      return Math.max(0.06,v);
+    }
+    const lo=Math.floor(a),hi=Math.ceil(a),f=a-lo;
+    return BASE[lo]+(BASE[hi]-BASE[lo])*f;
+  }
+
+  // dep = multiplier on value LOST (1.00 = industry average).
+  // rep = repair/maintenance dollars per mile at age zero.
+  // war = factory powertrain warranty [years, miles] typically transferable to a used buyer.
+  const MAKES={
+    'Toyota'       :{dep:0.75,rep:0.0230,war:[5,60000]},
+    'Lexus'        :{dep:0.82,rep:0.0380,war:[6,70000]},
+    'Honda'        :{dep:0.73,rep:0.0260,war:[5,60000]},
+    'Acura'        :{dep:0.95,rep:0.0460,war:[6,70000]},
+    'Subaru'       :{dep:0.86,rep:0.0380,war:[5,60000]},
+    'Mazda'        :{dep:0.88,rep:0.0300,war:[5,60000]},
+    'Porsche'      :{dep:0.55,rep:0.1530,war:[4,50000]},
+    'Jeep'         :{dep:0.95,rep:0.0660,war:[5,60000]},
+    'Ford'         :{dep:1.00,rep:0.0530,war:[5,60000]},
+    'Chevrolet'    :{dep:1.00,rep:0.0530,war:[5,60000]},
+    'GMC'          :{dep:0.95,rep:0.0530,war:[5,60000]},
+    'Ram'          :{dep:1.00,rep:0.0600,war:[5,60000]},
+    'Hyundai'      :{dep:1.05,rep:0.0330,war:[5,60000]},
+    'Kia'          :{dep:1.05,rep:0.0330,war:[5,60000]},
+    'Volkswagen'   :{dep:1.10,rep:0.0730,war:[4,50000]},
+    'Nissan'       :{dep:1.12,rep:0.0460,war:[5,60000]},
+    'Mitsubishi'   :{dep:1.12,rep:0.0430,war:[5,60000]},
+    'Buick'        :{dep:1.10,rep:0.0530,war:[6,70000]},
+    'Chrysler'     :{dep:1.14,rep:0.0660,war:[5,60000]},
+    'Dodge'        :{dep:1.06,rep:0.0630,war:[5,60000]},
+    'Volvo'        :{dep:1.20,rep:0.0880,war:[4,50000]},
+    'BMW'          :{dep:1.25,rep:0.1180,war:[4,50000]},
+    'Mercedes-Benz':{dep:1.26,rep:0.1230,war:[4,50000]},
+    'Audi'         :{dep:1.25,rep:0.1130,war:[4,50000]},
+    'Cadillac'     :{dep:1.30,rep:0.0930,war:[6,70000]},
+    'Lincoln'      :{dep:1.28,rep:0.0830,war:[6,70000]},
+    'Tesla'        :{dep:1.00,rep:0.0230,war:[8,100000]},
+    'Land Rover'   :{dep:1.38,rep:0.1530,war:[4,50000]},
+    'Jaguar'       :{dep:1.40,rep:0.1480,war:[5,60000]},
+    'Alfa Romeo'   :{dep:1.38,rep:0.1380,war:[4,50000]},
+    'Other / not sure':{dep:1.00,rep:0.0530,war:[5,60000]}
+  };
+  const TYPE={mainstream:1.00,truck:0.82,hybrid:0.85,ev:1.37,sports:0.85};
+
+  // ---- Live regional data ----------------------------------------------------
+  // Gas prices: AAA state averages, 19 Aug 2026. National average $4.086.
+  const GAS={
+   AK:[4.8422,5.2926],AL:[3.7035,4.6008],AR:[3.7404,4.6061],AZ:[4.4596,5.1556],
+   CA:[5.5812,6.0024],CO:[4.4224,5.1775],CT:[4.0774,5.1054],DC:[4.2019,5.2361],
+   DE:[3.8591,4.7540],FL:[3.9555,4.7657],GA:[3.8114,4.7258],HI:[5.4245,5.9246],
+   IA:[4.1250,4.9402],ID:[4.4898,5.0513],IL:[4.3620,5.4758],IN:[3.5682,4.6724],
+   KS:[3.8606,4.5565],KY:[3.7012,4.7059],LA:[3.6435,4.5137],MA:[4.0216,5.0628],
+   MD:[3.9202,4.8606],ME:[3.9969,5.0392],MI:[4.2098,5.4386],MN:[4.1435,5.0774],
+   MO:[3.8445,4.5622],MS:[3.6451,4.5143],MT:[4.3541,5.0304],NC:[3.7174,4.5837],
+   ND:[3.9838,4.7346],NE:[4.0164,4.7139],NH:[3.9609,4.9988],NJ:[3.9729,4.8510],
+   NM:[4.1133,4.8846],NV:[4.7739,5.3879],NY:[4.1336,5.0665],OH:[4.1435,5.2375],
+   OK:[3.8341,4.5432],OR:[4.7366,5.2684],PA:[4.1085,4.9708],RI:[3.9704,5.0991],
+   SC:[3.6472,4.5119],SD:[4.0782,4.7903],TN:[3.6387,4.5154],TX:[3.6378,4.5197],
+   UT:[4.3859,4.9231],VA:[3.7717,4.6469],VT:[4.1148,5.1369],WA:[5.2262,5.7451],
+   WI:[3.9096,5.0859],WV:[3.8705,4.7450],WY:[4.3422,4.9130]
+  };
+  const US_AVG=[4.086,4.86];
+
+  // ZIP prefix -> state. Standard USPS allocation ranges.
+  const ZIPS=[[10,27,'MA'],[28,29,'RI'],[30,38,'NH'],[39,49,'ME'],[50,59,'VT'],[60,69,'CT'],
+   [70,89,'NJ'],[100,149,'NY'],[150,196,'PA'],[197,199,'DE'],[200,205,'DC'],[206,219,'MD'],
+   [220,246,'VA'],[247,268,'WV'],[270,289,'NC'],[290,299,'SC'],[300,319,'GA'],[320,349,'FL'],
+   [350,369,'AL'],[370,385,'TN'],[386,397,'MS'],[398,399,'GA'],[400,427,'KY'],[430,459,'OH'],
+   [460,479,'IN'],[480,499,'MI'],[500,528,'IA'],[530,549,'WI'],[550,567,'MN'],[570,577,'SD'],
+   [580,588,'ND'],[590,599,'MT'],[600,629,'IL'],[630,658,'MO'],[660,679,'KS'],[680,693,'NE'],
+   [700,714,'LA'],[716,729,'AR'],[730,749,'OK'],[750,799,'TX'],[800,816,'CO'],[820,831,'WY'],
+   [832,838,'ID'],[840,847,'UT'],[850,865,'AZ'],[870,884,'NM'],[889,898,'NV'],[900,961,'CA'],
+   [967,968,'HI'],[970,979,'OR'],[980,994,'WA'],[995,999,'AK']];
+  function stateFromZip(z){
+    const p=parseInt(String(z).slice(0,3),10);
+    if(isNaN(p)) return null;
+    for(const [a,b,st] of ZIPS){ if(p>=a&&p<=b) return st; }
+    return null;
+  }
+
+  // Popular models with EPA combined MPG (typical recent model year). Every value
+  // stays editable because trim, drivetrain and year all shift it.
+  // [model, mpg, bodyType, requiresPremium]
+  const MODELS={
+   Toyota:[['Camry',32,'mainstream',0],['Corolla',35,'mainstream',0],['RAV4',30,'mainstream',0],
+     ['Highlander',24,'mainstream',0],['Tacoma',21,'truck',0],['Tundra',20,'truck',0],
+     ['4Runner',17,'mainstream',0],['Prius',56,'hybrid',0],['Sienna',36,'hybrid',0]],
+   Honda:[['Civic',36,'mainstream',0],['Accord',33,'mainstream',0],['CR-V',30,'mainstream',0],
+     ['Pilot',22,'mainstream',0],['Odyssey',22,'mainstream',0],['HR-V',28,'mainstream',0]],
+   Ford:[['F-150',20,'truck',0],['Escape',30,'mainstream',0],['Explorer',24,'mainstream',0],
+     ['Mustang',24,'sports',1],['Bronco',19,'mainstream',0],['Edge',24,'mainstream',0]],
+   Chevrolet:[['Silverado 1500',20,'truck',0],['Equinox',29,'mainstream',0],['Malibu',32,'mainstream',0],
+     ['Tahoe',18,'mainstream',0],['Traverse',24,'mainstream',0],['Colorado',20,'truck',0],
+     ['Corvette',19,'sports',1]],
+   Nissan:[['Altima',32,'mainstream',0],['Rogue',33,'mainstream',0],['Sentra',34,'mainstream',0],
+     ['Frontier',20,'truck',0],['Pathfinder',23,'mainstream',0]],
+   Hyundai:[['Elantra',37,'mainstream',0],['Tucson',29,'mainstream',0],['Santa Fe',25,'mainstream',0],
+     ['Sonata',32,'mainstream',0]],
+   Kia:[['Forte',34,'mainstream',0],['Sportage',28,'mainstream',0],['Telluride',21,'mainstream',0],
+     ['Sorento',26,'mainstream',0]],
+   Subaru:[['Outback',29,'mainstream',0],['Forester',29,'mainstream',0],['Crosstrek',30,'mainstream',0],
+     ['Impreza',30,'mainstream',0]],
+   Mazda:[['CX-5',28,'mainstream',0],['Mazda3',30,'mainstream',0],['CX-9',23,'mainstream',0],
+     ['CX-50',27,'mainstream',0]],
+   BMW:[['3 Series',30,'mainstream',1],['5 Series',28,'mainstream',1],['X3',26,'mainstream',1],
+     ['X5',23,'mainstream',1]],
+   'Mercedes-Benz':[['C-Class',28,'mainstream',1],['E-Class',27,'mainstream',1],
+     ['GLC',25,'mainstream',1],['GLE',21,'mainstream',1]],
+   Audi:[['A4',28,'mainstream',1],['Q5',25,'mainstream',1],['A6',27,'mainstream',1],
+     ['Q7',21,'mainstream',1]],
+   Lexus:[['RX',25,'mainstream',1],['ES',26,'mainstream',1],['NX',28,'mainstream',1],
+     ['GX',17,'mainstream',1]],
+   Jeep:[['Grand Cherokee',22,'mainstream',0],['Wrangler',20,'mainstream',0],
+     ['Cherokee',25,'mainstream',0],['Compass',27,'mainstream',0]],
+   Ram:[['1500',20,'truck',0]],
+   GMC:[['Sierra 1500',20,'truck',0],['Terrain',28,'mainstream',0],['Acadia',24,'mainstream',0]],
+   Tesla:[['Model 3',40,'ev',0],['Model Y',35,'ev',0],['Model S',36,'ev',0]],
+   Volkswagen:[['Jetta',34,'mainstream',0],['Tiguan',26,'mainstream',0],['Atlas',23,'mainstream',0]],
+   Dodge:[['Charger',22,'mainstream',1],['Durango',21,'mainstream',1]],
+   Porsche:[['911',20,'sports',1],['Cayenne',21,'mainstream',1],['Macan',21,'mainstream',1]]
+  };
+  const TANK={mainstream:15,truck:24,hybrid:12,ev:0,sports:17};  // gallons, ev unused
+
+  // Whether each car needs premium, and how much dearer premium is locally. Both
+  // the EPA record and the built-in model table already flagged this; nothing was
+  // reading either flag, so a premium-only engine was costed at regular prices.
+  const PREMIUM={A:false,B:false};
+  let premiumRatio=US_AVG[1]/US_AVG[0];
+
+  // Shop labor rates vary a lot by metro. These are broad regional bands, not
+  // quotes, and they scale the repair and wear lines only.
+  const LABOR={
+   CA:1.28,HI:1.30,NY:1.24,MA:1.22,WA:1.20,NJ:1.18,CT:1.18,DC:1.26,MD:1.14,OR:1.16,
+   CO:1.12,AK:1.20,NV:1.10,IL:1.10,VA:1.08,NH:1.08,RI:1.10,VT:1.06,MN:1.06,AZ:1.06,
+   FL:1.04,TX:1.00,PA:1.04,DE:1.04,UT:1.02,GA:1.00,NC:0.98,MI:1.00,WI:0.98,ME:1.02,
+   OH:0.96,IN:0.94,MO:0.94,TN:0.94,SC:0.94,LA:0.96,NM:0.96,MT:0.98,ID:0.98,WY:0.98,
+   IA:0.94,KS:0.92,NE:0.94,ND:0.98,SD:0.94,OK:0.92,AL:0.92,MS:0.90,AR:0.90,KY:0.92,WV:0.92
+  };
+  function laborMult(){
+    const st=stateFromZip(($('zip')&&$('zip').value)||'');
+    return (st&&LABOR[st])||1.0;
+  }
+
+
+
+  const R5=0.5828;   // industry-average value remaining at year five
+  function retention(age,make,type){
+    // Make and body/powertrain multiply. Brand factors describe the badge only,
+    // so an EV's steep curve comes from the "electric" body choice rather than
+    // being double-counted in the brand as well.
+    const mk=(MAKES[make]||MAKES['Other / not sure']).dep;
+    const kLin=Math.min(1.95,mk*(TYPE[type]||1));
+    // Convert that into an exponent on the base curve. Scaling the decay rate
+    // (rather than the loss directly) keeps a hard guarantee: no matter how fast
+    // a car depreciates, it always loses a SMALLER share as it gets older
+    // which a straight linear scaling silently violated past about year twelve.
+    const dep5=Math.min(0.95,(1-R5)*kLin);
+    const kPow=Math.log(1-dep5)/Math.log(R5);
+    return Math.max(0.04,Math.pow(baseRet(age),kPow));
+  }
+  function loanInterest(p,apr,months){
+    if(p<=0||months<=0) return 0;
+    const r=(apr/100)/12;
+    if(r<=0) return 0;
+    return (p*r/(1-Math.pow(1+r,-months)))*months-p;
+  }
+
+  const TIRE_INT=45000, BRAKE_INT=50000;
+  function serviceCount(odoStart,driven,interval){
+    return Math.max(0,Math.floor((odoStart%interval+driven)/interval));
+  }
+
+
+  // Bigger, more complex, all-wheel-drive and turbocharged hardware genuinely
+  // costs more to service. These come straight from the EPA record for the exact
+  // trim selected, so two versions of the same model differ correctly.
+  function complexityOf(k){
+    const v=SPECS[k];
+    if(!v) return {rep:1, tire:1, label:''};
+    let rep=1, tire=1, notes=[];
+    const cyl=v.cylinders||0, disp=v.displacement||0;
+    if(cyl>=12){ rep*=1.55; notes.push(cyl+' cylinders'); }
+    else if(cyl>=8){ rep*=1.28; notes.push('V8'); }
+    else if(cyl>=6){ rep*=1.12; notes.push('6 cylinder'); }
+    else if(cyl>0 && cyl<=4){ rep*=0.94; }
+    if(disp>=5) rep*=1.10;
+    else if(disp>=3.5) rep*=1.05;
+    if(v.isTurbo){ rep*=1.12; notes.push('turbo'); }
+    const drive=(v.drive||'').toLowerCase();
+    if(/all-wheel|4-wheel|four-wheel/.test(drive)){ rep*=1.10; tire*=1.06; notes.push('AWD/4WD'); }
+    const cls=(v.vClass||'').toLowerCase();
+    if(/pickup|utility|van/.test(cls)) tire*=1.22;
+    if(/two seater|minicompact/.test(cls)) tire*=1.15;
+    return {rep,tire,label:notes.join(', ')};
+  }
+
+
+  // Keeps every control consistent with the vehicles chosen. Fields reappear the
+  // moment a car that needs them is selected again, so nothing is lost.
+  function syncFuelUI(){
+    const types=['A','B'].map(k=>$('type'+k).value);
+    const anyGas = types.some(t=>t!=='ev');
+    const anyElec= types.some(t=>t==='ev'||t==='hybrid');
+    const gw=$('gasWrap'), ew=$('elecWrap');
+    if(gw) gw.style.display=anyGas?'':'none';
+    if(ew) ew.style.display=anyElec?'':'none';
+    ['A','B'].forEach(k=>{
+      const hy=$('hyb'+k);
+      if(hy) hy.style.display=($('type'+k).value==='hybrid')?'':'none';
+      const mpgLabel=document.querySelector('label[for="mpg'+k+'"]');
+      if(mpgLabel) mpgLabel.textContent=($('type'+k).value==='ev')?'Miles per kWh (x10)':'MPG';
+    });
+    const el=$('energyNote');
+    if(el) el.textContent = !anyGas
+      ? 'Both vehicles are electric, so only the electricity rate is used.'
+      : (anyElec ? 'One vehicle uses electricity, so both rates are shown.' : '');
+  }
+
+  // Only the fields that apply to the chosen payment method are on screen.
+  // Nothing is cleared when it switches, so values survive changing your mind.
+  function syncPayUI(){
+    ['A','B'].forEach(k=>{
+      const mode=$('pay'+k).value;
+      $('fin'+k).style.display   = mode==='finance'?'':'none';
+      $('lease'+k).style.display = mode==='lease'?'':'none';
+      // A leased car is handed back, so its purchase price never enters the sum.
+      $('priceWrap'+k).style.display = mode==='lease'?'none':'';
+      if(mode==='lease'){
+        const horizon=Math.max(1,+$('years').value||5)*12;
+        const lterm=Math.max(1,+$('lterm'+k).value||36);
+        $('lnote'+k).textContent = horizon>lterm
+          ? 'Your '+(horizon/12)+'-year window is longer than this lease, so the figures assume you '+
+            'sign a comparable one when it ends.'
+          : '';
+      }
+    });
+  }
+
+  function calc(k){
+    const num=(id,min,max)=>{
+      const v=+$(id).value;
+      if(!isFinite(v)) return min;
+      return Math.min(max,Math.max(min,v));
+    };
+    const price=num('price'+k,0,5000000);
+    const modelYear=+($('yr'+k)&&$('yr'+k).value)||0;
+    const age=modelYear?Math.max(0,new Date().getFullYear()-modelYear):0;
+    const odo=num('odo'+k,0,2000000);
+    const make=$('brand'+k).value;
+    const type=$('type'+k).value;
+    const mpgIn=Math.max(1,num('mpg'+k,1,200));
+    const ins=num('ins'+k,0,10000);
+    const mode=$('pay'+k).value||'finance';   // never silently drop the loan
+    const leasing=mode==='lease';
+    // Cash buyers have no loan; the money is instead tied up in the car, which
+    // the opportunity-cost line already captures.
+    const down=leasing?0:(mode==='cash'?price:num('down'+k,0,5000000));
+    const apr=(mode==='finance')?num('apr'+k,0,60):0;
+    const term=(mode==='finance')?num('term'+k,0,144):0;
+    const premium=!!PREMIUM[k];
+
+    const years=num('years',1,30);
+    const perYear=num('miles',0,200000);
+    const gas=num('gas',0,50);
+    const kwh=num('kwh',0,5);
+    const taxPct=num('tax',0,25);
+    const reg=num('reg',0,10000);
+    const sellMult=+$('sellAs').value||1;
+    const ocRate=num('oc',0,30)/100;
+
+    const M=MAKES[make]||MAKES['Other / not sure'];
+    const driven=perYear*years;
+    const odoEnd=odo+driven;
+
+    // Depreciation, adjusted for how the odometer compares to typical use.
+    // A lease has none of this: the car goes back, so its fall in value is the
+    // leasing company's problem and its remaining value is never yours.
+    let resale=0, depreciation=0;
+    if(!leasing){
+      resale=price*(retention(age+years,make,type)/retention(age,make,type));
+      const expectedEnd=(age+years)*13500;
+      const mileDev=odoEnd-expectedEnd;               // + = higher miles than typical
+      const mileAdj=Math.max(-0.28,Math.min(0.15,-(mileDev/10000)*0.042));
+      resale=Math.max(price*0.05, resale*(1+mileAdj)*sellMult);
+      depreciation=price-resale;
+    }
+
+    // What a lease actually costs: the payments, everything due at signing, the
+    // fee to hand it back, and the overage charge people forget until the end.
+    let lease=0, overMiles=0;
+    if(leasing){
+      const lpay=num('lpay'+k,0,20000);
+      const lterm=Math.max(1,num('lterm'+k,1,120));
+      const ldue=num('ldue'+k,0,200000);
+      const lallow=num('lallow'+k,0,200000);
+      const lexc=num('lexc'+k,0,5);
+      const lend=num('lend'+k,0,10000);
+      const months=years*12;
+      const cycles=Math.max(1,Math.ceil(months/lterm));   // rolling into a like-for-like lease
+      const returns=Math.floor(months/lterm);
+      overMiles=Math.max(0,perYear-lallow)*years*lexc;
+      lease=lpay*months + ldue*cycles + lend*returns + overMiles;
+    }
+
+    // Energy. Premium-only engines are charged at the premium pump price.
+    const pump=gas*(premium?premiumRatio:1);
+    let fuel, gasMiles=driven;
+    if(type==='ev'){
+      const miPerKwh=Math.max(0.5,mpgIn/10);
+      gasMiles=0;
+      fuel=(driven/miPerKwh)*kwh;
+    } else if(type==='hybrid'){
+      // Plug-in hybrids run partly on cheap electricity and partly on petrol,
+      // split by the share the driver enters on screen.
+      const share=Math.max(0,Math.min(100,+(($('eshare'+k)||{}).value||0)))/100;
+      gasMiles=driven*(1-share);
+      fuel=(gasMiles/mpgIn)*pump + (driven*share/3.4)*kwh;
+    } else {
+      fuel=(driven/mpgIn)*pump;
+    }
+
+    // Repairs. A high-mileage car behaves like an older one, so use whichever
+    // of age or mileage-implied age is worse.
+    const effAgeStart=Math.max(age,odo/13500);
+    const cx=complexityOf(k), region=laborMult();
+    let repairs=0, warrantySaved=0;
+    for(let y=0;y<years;y++){
+      const a=effAgeStart+y;
+      const evMult=(type==='ev')?0.60:1;
+      let yr=perYear*M.rep*(1+0.055*a)*evMult*cx.rep*region;
+      const calAge=age+y, calMiles=odo+perYear*y;
+      if(leasing){
+        // Leases are near-always new cars inside full bumper-to-bumper cover, so
+        // only routine servicing lands on the driver.
+        warrantySaved+=yr*0.65;
+        yr*=0.35;
+      } else if(calAge<M.war[0] && calMiles<M.war[1]){   // factory powertrain cover
+        warrantySaved+=yr*0.35;
+        yr*=0.65;
+      }
+      repairs+=yr;
+    }
+    // Uncertainty widens with age and with how expensive the brand is to fix.
+    const spread=Math.min(2.6,1.18+0.055*effAgeStart+(M.rep-0.055)*4.5);
+    const repLow=repairs/spread, repHigh=repairs*spread;
+
+    // Lumpy wear items most people forget
+    const perfTier=(M.rep>0.08||type==='sports');
+    const tireSet=(perfTier?1400:(type==='truck'?1050:820))*cx.tire*region;
+    const brakeJob=(perfTier?1100:680)*cx.rep*region;
+    const tireSets=serviceCount(odo,driven,TIRE_INT);
+    const brakeJobs=serviceCount(odo,driven,BRAKE_INT);
+    const wear=tireSets*tireSet + brakeJobs*brakeJob;
+
+    const insurance=ins*12*years;
+    const interest=(mode==='finance')
+      ? loanInterest(Math.max(0,price-down),apr,Math.min(term,years*12)) : 0;
+    // Lease payments are normally quoted with tax already in them, and there is
+    // no purchase to be taxed, so only registration applies.
+    const fees=leasing ? reg*years : price*(taxPct/100)+reg*years;
+    const tiedUp=leasing?num('ldue'+k,0,200000):down;
+    const opportunity=tiedUp*(Math.pow(1+ocRate,years)-1);
+
+    const tank=TANK[type]||15;
+    const fillsPerMonth=(type==='ev')?0:(gasMiles/years/mpgIn/12)/tank;
+
+    const total=depreciation+lease+fuel+insurance+repairs+wear+interest+fees+opportunity;
+
+    // What it costs if you never sell. Owning is only "cheap" on paper because
+    // the resale value is counted back; keep the car and that credit never
+    // arrives, so the whole purchase price is the real capital cost.
+    const keepTotal=leasing?null:total+resale;
+    // And what it costs simply to keep on the road, ignoring how it was bought.
+    const running=fuel+insurance+repairs+wear+reg*years;
+
+    return {fillsPerMonth,cx,region,depreciation,lease,overMiles,leasing,mode,
+            keepTotal,running,runningPerMonth:running/(years*12),
+            fuel,insurance,repairs,repLow,repHigh,wear,interest,fees,
+            opportunity,total,years,driven,warrantySaved,
+            totalLow:total-(repairs-repLow), totalHigh:total+(repHigh-repairs),
+            price,resale,perMonth:total/(years*12), perMile:total/Math.max(1,driven),
+            tires:tireSets, brakes:brakeJobs};
+  }
+
+  function render(){
+    try{ draw(); }
+    catch(err){
+      console.error('render failed',err);
+      $('verdict').innerHTML='<h2>Something went wrong</h2>'+
+        '<p>One of the values above could not be used. Adjust it and this will recalculate.</p>';
+    }
+  }
+  function draw(){
+    syncFuelUI();
+    syncPayUI();
+    const A=calc('A'), B=calc('B');
+    const nA=esc($('nameA').value||'Car A'), nB=esc($('nameB').value||'Car B');
+    const cheaper=A.total<=B.total?nA:nB, diff=Math.abs(A.total-B.total);
+    const yrs=A.years;
+    const overlap=(A.totalLow<B.totalHigh && B.totalLow<A.totalHigh) &&
+                  diff < Math.max(A.totalHigh-A.totalLow,B.totalHigh-B.totalLow)*0.5;
+
+    $('verdict').innerHTML='<h2>'+cheaper+' costs less to own</h2>'+
+      '<div class="big">'+money(diff)+' less over '+yrs+' year'+(yrs>1?'s':'')+'</div>'+
+      '<p>About '+money(diff/(yrs*12))+' a month back in your pocket.'+
+      (overlap?' Note: the gap is smaller than the repair uncertainty, so treat this as close.':'')+'</p>';
+
+    const rows=[['Depreciation (value lost)','depreciation','#2F6FB5'],
+      ['Lease payments & fees','lease','#8A5A2B'],
+      ['Fuel / charging','fuel','#C4761F'],
+      ['Insurance','insurance','#7A4FA3'],
+      ['Repairs & maintenance','repairs','#1B8C6C'],
+      ['Tires & brakes','wear','#3E9AA8'],
+      ['Loan interest','interest','#B04A56'],
+      ['Sales tax & registration','fees','#6C7684'],
+      ['Growth given up on your down payment','opportunity','#A0A8B2']];
+
+    const shown=rows.filter(([,key])=>A[key]>0.5||B[key]>0.5);
+
+    let h='<thead><tr><th>Cost over '+yrs+' years</th><th>'+nA+'</th><th>'+nB+'</th></tr></thead><tbody>';
+    shown.forEach(([label,key])=>{
+      const winA=A[key]<B[key], winB=B[key]<A[key];
+      const extra=k=>{
+        if(key==='repairs') return '<span class="rng">'+money(k.repLow)+' to '+money(k.repHigh)+'</span>';
+        if(key==='wear') return '<span class="rng">'+k.tires+' tire set'+(k.tires===1?'':'s')+', '+k.brakes+' brake job'+(k.brakes===1?'':'s')+'</span>';
+        if(key==='fuel') return '<span class="rng">'+money(k.fuel/(k.years*12))+'/mo'+
+          (k.fillsPerMonth?' · about '+k.fillsPerMonth.toFixed(1)+' fill-ups a month':'')+'</span>';
+        if(key==='lease' && k.overMiles>0.5)
+          return '<span class="rng">includes '+money(k.overMiles)+' in excess-mileage charges</span>';
+        return '';
+      };
+      h+='<tr><td>'+label+'</td>'+
+         '<td'+(winA?' class="win"':'')+'>'+money(A[key])+extra(A)+'</td>'+
+         '<td'+(winB?' class="win"':'')+'>'+money(B[key])+extra(B)+'</td></tr>';
+    });
+    const left=v=>v.leasing?'<span class="rng" style="font-size:14px">Handed back</span>':money(v.resale);
+    h+='<tr><td>Value left at the end</td><td>'+left(A)+'</td><td>'+left(B)+'</td></tr>';
+    h+='</tbody><tfoot><tr><td>Total cost to own</td>'+
+       '<td'+(A.total<B.total?' class="win"':'')+'>'+money(A.total)+
+       '<span class="rng">'+money(A.totalLow)+' to '+money(A.totalHigh)+'</span></td>'+
+       '<td'+(B.total<A.total?' class="win"':'')+'>'+money(B.total)+
+       '<span class="rng">'+money(B.totalLow)+' to '+money(B.totalHigh)+'</span></td></tr>'+
+       '<tr><td>Per month</td><td>'+money(A.perMonth)+'</td><td>'+money(B.perMonth)+'</td></tr>'+
+       '<tr><td>Per mile</td><td>$'+A.perMile.toFixed(2)+'</td><td>$'+B.perMile.toFixed(2)+'</td></tr></tfoot>';
+    $('tbl').innerHTML=h;
+
+    $('barsBox').innerHTML=[[nA,A],[nB,B]].map(([n,v])=>
+      '<div style="font-size:12.5px;color:var(--soft);margin-top:10px">'+n+'</div><div class="bar">'+
+      shown.map(([l,k,c])=>'<span style="width:'+(v[k]/v.total*100)+'%;background:'+c+'"></span>').join('')+
+      '</div>').join('');
+
+    // Two questions the headline number does not answer: what if you never sell,
+    // and what does it cost simply to keep on the road?
+    const keepCell=v=>v.keepTotal==null
+      ? '<span class="rng" style="font-size:14px">Not yours to keep</span>'
+      : money(v.keepTotal)+'<span class="rng">'+money(v.keepTotal/(v.years*12))+'/mo</span>';
+    $('keepBox').innerHTML=
+      '<table><thead><tr><th>If you keep it instead</th><th>'+nA+'</th><th>'+nB+'</th></tr></thead><tbody>'+
+      '<tr><td>Total cost over '+yrs+' years, never sold</td><td>'+keepCell(A)+'</td><td>'+keepCell(B)+'</td></tr>'+
+      '<tr><td>Running cost only, per month</td>'+
+      '<td>'+money(A.runningPerMonth)+'</td><td>'+money(B.runningPerMonth)+'</td></tr>'+
+      '</tbody></table>'+
+      '<p class="hint" style="margin:8px 0 0">The headline figure above assumes you sell at the end and '+
+      'get that money back. Keep the car and you never collect it, so the whole purchase price is the '+
+      'real cost. Running cost is fuel, insurance, repairs, tires, brakes and registration only, which '+
+      'is what it takes to keep it on the road once it is paid off.</p>';
+
+    let biggest=rows[0], gap=0;
+    rows.forEach(r=>{ const d=Math.abs(A[r[1]]-B[r[1]]); if(d>gap){gap=d;biggest=r;} });
+    const worse=A[biggest[1]]>B[biggest[1]]?nA:nB;
+    $('insight').innerHTML='<strong>What decided it:</strong> the biggest single difference is '+
+      biggest[0].toLowerCase()+', '+worse+' costs '+money(gap)+' more there. For '+nA+
+      ', depreciation alone is '+Math.round(A.depreciation/A.total*100)+'% of total ownership cost, '+
+      'which is why the cheaper sticker price is often not the cheaper car.';
+
+    const warnA=A.warrantySaved>50?nA+' is still partly under factory powertrain warranty, saving roughly '+money(A.warrantySaved)+'. ':'';
+    const warnB=B.warrantySaved>50?nB+' is still partly under factory powertrain warranty, saving roughly '+money(B.warrantySaved)+'. ':'';
+    const cxLine=(n,v)=> (v.cx&&v.cx.label? n+': '+esc(v.cx.label)+'. ':'');
+    const regNote=(A.region!==1)
+      ? 'Local labor rates in your area run about '+Math.abs(Math.round((A.region-1)*100))+'% '+
+        (A.region>1?'above':'below')+' the national norm, which is applied to repairs, tires and brakes. '
+      : '';
+    const leaseNote=(A.leasing||B.leasing)
+      ? 'Lease figures assume the quoted payment already includes tax, as most do, and that you stay '+
+        'inside the agreed condition at handback; wear-and-tear charges are assessed at return and are '+
+        'not predictable here. '
+      : '';
+    $('riskBox').innerHTML='<strong>How confident should you be?</strong> '+
+      cxLine(nA,A)+cxLine(nB,B)+regNote+leaseNote+warnA+warnB+
+      'Repair cost is the least predictable line here, so it is shown as a range rather than a single number. '+
+      nA+' could realistically land anywhere from '+money(A.totalLow)+' to '+money(A.totalHigh)+', and '+
+      nB+' from '+money(B.totalLow)+' to '+money(B.totalHigh)+'. Older and more complex cars have wider ranges.';
+
+    if(SHOW_INSURANCE){
+      const insTotal=Math.min(A.insurance,B.insurance);
+      $('insLead').textContent='Over '+yrs+' year'+(yrs>1?'s':'')+' you are set to pay about '+
+        money(insTotal)+' in insurance, and it is the only line here you can change this week. '+
+        'Rates for the same driver in the same car routinely differ by hundreds of dollars a year '+
+        'between companies.';
+    }
+
+    ['A','B'].forEach(k=>{
+      $('w'+k).textContent = $('pay'+k).value==='lease'
+        ? 'Under full factory warranty for the lease, so only routine servicing is on you.'
+        : warrantyNote(k);
+    });
+  }
+
+  function warrantyNote(k){
+    const make=$('brand'+k).value, odo=+$('odo'+k).value||0;
+    const age=Math.max(0,(new Date().getFullYear())-(+$('yr'+k).value||new Date().getFullYear()));
+    const M=MAKES[make]||MAKES['Other / not sure'];
+    if(age<M.war[0] && odo<M.war[1]){
+      const yrsLeft=Math.max(0,M.war[0]-age);
+      return 'Likely still under powertrain warranty (~'+yrsLeft+' yrs or '+
+             Math.max(0,M.war[1]-odo).toLocaleString()+' mi left).';
+    }
+    return 'Factory powertrain warranty has almost certainly expired.';
+  }
+
+  // Build make menus
+  ['A','B'].forEach(k=>{
+    const sel=$('brand'+k);
+    Object.keys(MAKES).forEach(m=>{
+      const o=document.createElement('option'); o.value=m; o.textContent=m; sel.appendChild(o);
+    });
+  });
+
+  // ---- EPA vehicle lookup ----------------------------------------------------
+  // Official EPA / US Dept of Energy ratings for every vehicle sold since 1984,
+  // proxied through our own endpoint because the government API sends no CORS
+  // headers. If it is ever unreachable we fall back to the built-in shortlist so
+  // the calculator still works.
+  const EPA_URL='https://ibzcwzolwjgmycdlzepo.supabase.co/functions/v1/epa-vehicle';
+  const epaCache=new Map();
+
+  // A page opened straight from disk (file://) has no real origin, and browsers
+  // refuse to let it fetch() anything, silently, before a request is ever sent.
+  // Loading the same data through a script tag is not subject to that rule, so
+  // that is the transport used in that case. Served over http(s), fetch is used.
+  const FROM_DISK = location.protocol==='file:';
+  let jsonpSeq=0;
+  function epaViaScript(qs){
+    return new Promise((resolve,reject)=>{
+      const name='__epa_cb_'+(++jsonpSeq);
+      const tag=document.createElement('script');
+      let timer;
+      const done=(fn)=>{
+        clearTimeout(timer);
+        delete window[name];
+        if(tag.parentNode) tag.parentNode.removeChild(tag);
+        fn();
+      };
+      window[name]=data=>done(()=>resolve(data));
+      tag.onerror=()=>done(()=>reject(new Error('could not reach the lookup service')));
+      timer=setTimeout(()=>done(()=>reject(new Error('timed out'))),12000);
+      tag.src=EPA_URL+'?'+qs+'&callback='+name;
+      document.head.appendChild(tag);
+    });
+  }
+  async function epaViaFetch(qs){
+    const stop=new AbortController();
+    const timer=setTimeout(()=>stop.abort(),12000);
+    let res;
+    try{
+      // No custom headers, so this stays a "simple" request and the browser
+      // sends it straight through instead of asking permission first.
+      res=await fetch(EPA_URL+'?'+qs,{signal:stop.signal});
+    }catch(err){
+      throw new Error(err.name==='AbortError'?'timed out':'network error');
+    }finally{ clearTimeout(timer); }
+    const data=await res.json().catch(()=>null);
+    if(!res.ok&&!(data&&data.error)) throw new Error('HTTP '+res.status);
+    return data;
+  }
+  async function epa(params){
+    const key=JSON.stringify(params);
+    if(epaCache.has(key)) return epaCache.get(key);
+    const qs=Object.entries(params).map(([a,b])=>a+'='+encodeURIComponent(b)).join('&');
+    const data=await (FROM_DISK?epaViaScript(qs):epaViaFetch(qs));
+    if(!data||data.error) throw new Error((data&&data.error)||'no data returned');
+    epaCache.set(key,data);
+    return data;
+  }
+
+  // The endpoint may hand back plain strings, {value,text}, {id,name} or a
+  // wrapper object. Normalise all of them so an unexpected shape shows up as a
+  // visible error instead of an empty dropdown.
+  function asOptions(raw){
+    const arr = Array.isArray(raw) ? raw
+      : (raw && Array.isArray(raw.items)   ? raw.items
+      : (raw && Array.isArray(raw.results) ? raw.results
+      : (raw && Array.isArray(raw.data)    ? raw.data : [])));
+    return arr.map(i=>{
+      if(i===null||typeof i!=='object') return {value:String(i),text:String(i)};
+      const val = i.value!==undefined ? i.value : (i.id!==undefined ? i.id : (i.text||i.name||''));
+      const txt = i.text !==undefined ? i.text  : (i.name!==undefined ? i.name : String(val));
+      return {value:String(val),text:String(txt)};
+    }).filter(o=>o.text!=='');
+  }
+  function fill(sel,items,placeholder){
+    sel.innerHTML='';
+    if(placeholder){ const o=document.createElement('option'); o.value=''; o.textContent=placeholder; sel.appendChild(o); }
+    items.forEach(i=>{
+      const o=document.createElement('option');
+      o.value=i.value!==undefined?i.value:i; o.textContent=i.text!==undefined?i.text:i;
+      sel.appendChild(o);
+    });
+  }
+  let epaLive=true;
+  const SPECS={A:null,B:null};
+
+  function loadYears(k){
+    const sel=$('yr'+k);
+    const yrs=[]; const now=new Date().getFullYear();
+    for(let y=now;y>=1995;y--) yrs.push({text:String(y),value:String(y)});
+    fill(sel,yrs);
+    sel.value=String(now-(k==='A'?3:6));
+  }
+  async function loadMakes(k){
+    const sel=$('brand'+k), want=sel.value;
+    try{
+      const makes=asOptions(await epa({op:'makes',year:$('yr'+k).value}));
+      if(!makes.length) throw new Error('no makes returned');
+      fill(sel,makes);
+      if(want && makes.some(m=>m.value===want)) sel.value=want;
+      epaLive=true;
+    }catch(e){
+      epaLive=false;
+      fill(sel,Object.keys(MAKES).map(m=>({text:m,value:m})));
+      if(want) sel.value=want;
+      console.warn('EPA make lookup failed',e);
+      $('epa'+k).textContent='Live EPA lookup unavailable ('+e.message+'). Using built-in estimates, '+
+        'which you can edit by hand.';
+    }
+  }
+  async function loadModels(k,prefer){
+    const sel=$('model'+k);
+    if(!epaLive){
+      fill(sel,(MODELS[$('brand'+k).value]||[]).map(m=>({text:m[0],value:m[0]})),'Other');
+      if(prefer) sel.value=prefer;
+      applyFallbackModel(k);
+      await loadTrims(k);          // never leave the engine list empty
+      return;
+    }
+    try{
+      const models=asOptions(await epa({op:'models',year:$('yr'+k).value,make:$('brand'+k).value}));
+      if(!models.length) throw new Error('no models returned');
+      fill(sel,models);
+      if(prefer && models.some(m=>m.value===prefer)) sel.value=prefer;
+      await loadTrims(k);
+    }catch(e){ epaLive=false; return loadModels(k,prefer); }
+  }
+  async function loadTrims(k){
+    const sel=$('trim'+k);
+    if(!epaLive){
+      fill(sel,[{text:'Engine list unavailable',value:''}]);
+      return;
+    }
+    try{
+      const trims=asOptions(await epa({op:'trims',year:$('yr'+k).value,make:$('brand'+k).value,model:$('model'+k).value}));
+      if(!trims.length){
+        fill(sel,[{text:'No engines listed for this model year',value:''}]);
+        return;
+      }
+      fill(sel,trims);
+      await applyEpaVehicle(k);
+    }catch(e){
+      console.warn('EPA trim lookup failed',e);
+      fill(sel,[{text:'Engine list unavailable',value:''}]);
+      $('epa'+k).textContent='Engine lookup failed: '+e.message;
+      applyFallbackModel(k);
+    }
+  }
+  async function applyEpaVehicle(k){
+    const id=$('trim'+k).value;
+    if(!id) return;
+    try{
+      const v=await epa({op:'vehicle',id});
+      if(v.isElectric && v.milesPerKwh){
+        $('type'+k).value='ev';
+        $('mpg'+k).value=Math.round(v.milesPerKwh*10);   // stored as mi/kWh x10
+      } else if(v.combinedMpg){
+        $('mpg'+k).value=v.combinedMpg;
+        const cls=(v.vClass||'').toLowerCase();
+        $('type'+k).value = /pickup/.test(cls) ? 'truck'
+          : (/two seater|sport/.test(cls) ? 'sports'
+          : (/hybrid/i.test(v.fuelType) ? 'hybrid' : 'mainstream'));
+      }
+      SPECS[k]=v;
+      PREMIUM[k]=!!v.requiresPremium;
+      if(!$('name'+k).dataset.touched) $('name'+k).value=v.year+' '+v.make+' '+v.model;
+      $('epa'+k).textContent = (v.isElectric && v.milesPerKwh)
+        ? 'EPA rated '+v.milesPerKwh.toFixed(1)+' miles per kWh, official EPA data.'
+        : 'EPA rated '+v.combinedMpg+' MPG combined'+
+          (v.cityMpg?' ('+v.cityMpg+' city / '+v.highwayMpg+' hwy)':'')+
+          (v.requiresPremium?', premium fuel':'')+', official EPA data.';
+      render();
+    }catch(e){ $('epa'+k).textContent=''; }
+  }
+  function applyFallbackModel(k){
+    SPECS[k]=null;
+    const row=(MODELS[$('brand'+k).value]||[]).find(m=>m[0]===$('model'+k).value);
+    if(!row){ PREMIUM[k]=false; return; }
+    $('mpg'+k).value=row[1];          // EV rows are already stored as mi/kWh x10
+    $('type'+k).value=row[2];
+    PREMIUM[k]=!!row[3];
+    if(!$('name'+k).dataset.touched) $('name'+k).value=$('brand'+k).value+' '+row[0];
+    $('epa'+k).textContent='Using built-in estimate, the EPA service is unreachable right now.';
+    render();
+  }
+
+  ['A','B'].forEach(k=>{
+    $('yr'+k).addEventListener('change',async()=>{ await loadMakes(k); await loadModels(k); });
+    $('brand'+k).addEventListener('change',()=>loadModels(k));
+    $('model'+k).addEventListener('change',()=>{ epaLive?loadTrims(k):applyFallbackModel(k); });
+    $('trim'+k).addEventListener('change',()=>{ applyEpaVehicle(k); });
+    $('name'+k).addEventListener('input',e=>{ e.target.dataset.touched='1'; });
+  });
+
+  // ZIP sets local fuel prices from the AAA state table.
+  function applyZip(){
+    const st=stateFromZip($('zip').value);
+    const g=(st&&GAS[st])||US_AVG;
+    $('gas').value=g[0].toFixed(2);
+    premiumRatio=g[1]/g[0];
+    $('zipNote').textContent = st
+      ? st+': regular $'+g[0].toFixed(2)+', premium $'+g[1].toFixed(2)+' (AAA state average)'
+      : 'Using the national average of $'+US_AVG[0].toFixed(2)+'. Enter a 5-digit ZIP for local prices.';
+  }
+  $('zip').addEventListener('input',applyZip);
+
+  document.querySelectorAll('input,select').forEach(el=>{
+    el.addEventListener('input',render); el.addEventListener('change',render);
+  });
+  // ---- Insurance referral handoff --------------------------------------------
+  // Deliberately a REFERRAL, not a lead capture. We never ask for a name, phone
+  // or email, and nothing is stored. Under NAIC Model Act 218 s13 an unlicensed
+  // party may be paid a referral fee provided it is not selling, soliciting or
+  // negotiating insurance, and regulators judge that on the level of action
+  // taken. Handing over only vehicle and location context, with the carrier
+  // collecting contact details and any consent to be contacted under their own
+  // terms, keeps this on the passive side of that line and leaves TCPA consent
+  // with the party actually making the calls.
+  const PARTNER_URL='';   // set once a comparison partner is approved
+  const SHOW_INSURANCE=false;  // <- flip to true when PARTNER_URL is live
+
+  function quoteContext(){
+    const yr=k=>($('yr'+k)&&$('yr'+k).value)||'';
+    const mk=k=>$('brand'+k).value, md=k=>$('model'+k).value;
+    return {
+      zip:($('zip').value||'').slice(0,5),
+      ageBand:$('driverAge').value||'',
+      milesPerYear:$('miles').value||'',
+      vehicles:[
+        {year:yr('A'),make:mk('A'),model:md('A')},
+        {year:yr('B'),make:mk('B'),model:md('B')}
+      ]
+    };
+  }
+  function openQuoteModal(){
+    const c=quoteContext();
+    const rows=[
+      ['ZIP code', c.zip || 'not provided'],
+      ['Driver age range', c.ageBand || 'not provided'],
+      ['Miles driven per year', c.milesPerYear || 'not provided'],
+      ['Vehicle 1', [c.vehicles[0].year,c.vehicles[0].make,c.vehicles[0].model].filter(Boolean).join(' ')||'not selected'],
+      ['Vehicle 2', [c.vehicles[1].year,c.vehicles[1].make,c.vehicles[1].model].filter(Boolean).join(' ')||'not selected']
+    ];
+    $('qSummary').innerHTML='<strong>What gets passed along</strong><br>'+
+      rows.map(r=>esc(r[0])+': <strong>'+esc(r[1])+'</strong>').join('<br>')+
+      '<br><br><strong>What never leaves this page:</strong> your name, phone number, email address, '+
+      'and anything you typed about price, loan or insurance cost.';
+    $('qModal').style.display='flex';
+  }
+  function closeQuoteModal(){ $('qModal').style.display='none'; }
+
+  $('quoteBtn').addEventListener('click',openQuoteModal);
+  $('qCancel').addEventListener('click',()=>{ closeQuoteModal(); $('quoteNote').textContent='No problem, nothing was shared.'; });
+  $('qModal').addEventListener('click',e=>{ if(e.target.id==='qModal') closeQuoteModal(); });
+  $('qGo').addEventListener('click',()=>{
+    const c=quoteContext();
+    closeQuoteModal();
+    if(!PARTNER_URL){
+      $('quoteNote').textContent='No comparison partner is connected yet. Once one is approved this '+
+        'opens their quote form pre-filled with the details shown.';
+      return;
+    }
+    const v=c.vehicles[0];
+    const qs=new URLSearchParams({
+      zip:c.zip, age_band:c.ageBand, annual_miles:c.milesPerYear,
+      vehicle_year:v.year, vehicle_make:v.make, vehicle_model:v.model
+    });
+    window.open(PARTNER_URL+(PARTNER_URL.includes('?')?'&':'?')+qs.toString(),'_blank','noopener');
+    $('quoteNote').textContent='Opened in a new tab. Nothing about you was stored here.';
+  });
+  // A comparison page links here with both cars in the address, so arriving from
+  // one lands on those two vehicles rather than the defaults.
+  function linkedCars(){
+    const q=new URLSearchParams(location.search);
+    if(!q.get('mk1')) return null;
+    const one=i=>({
+      make:q.get('mk'+i)||'', model:q.get('md'+i)||'', year:q.get('yr'+i)||'',
+      price:q.get('p'+i)||'', odo:q.get('o'+i)||'', mpg:q.get('m'+i)||'',
+      type:q.get('t'+i)||'', ins:q.get('i'+i)||'', name:q.get('n'+i)||''
+    });
+    return {A:one(1), B:one(2)};
+  }
+  function applyLinked(v,k){
+    const set=(id,val)=>{ if(val) $(id+k).value=val; };
+    set('price',v.price); set('odo',v.odo); set('ins',v.ins); set('mpg',v.mpg);
+    if(v.type) $('type'+k).value=v.type;
+    if(v.name){ $('name'+k).value=v.name; $('name'+k).dataset.touched='1'; }
+  }
+
+  // ---- Start up ---------------------------------------------------------------
+  if(!SHOW_INSURANCE) $('insuranceCard').style.display='none';
+  ['A','B'].forEach(loadYears);
+  applyZip();
+
+  const linked=linkedCars();
+  if(linked){
+    ['A','B'].forEach(k=>{
+      if(linked[k].year) $('yr'+k).value=linked[k].year;
+      applyLinked(linked[k],k);
+    });
+  }
+  render();
+
+  (async()=>{
+    for(const k of ['A','B']){
+      const want=linked?linked[k]:null;
+      $('brand'+k).value = want && want.make ? want.make : (k==='A'?'Toyota':'BMW');
+      await loadMakes(k);
+      await loadModels(k, want && want.model ? want.model : (k==='A'?'RAV4':'X5'));
+      // The EPA lookup fills in fuel economy and can overwrite what the link
+      // carried, so re-apply the link afterwards. The visitor should see the
+      // same figures they were just looking at.
+      if(want) applyLinked(want,k);
+    }
+    if(linked) render();
+  })();
+})();
+</script>
+<!-- Vercel Web Analytics: counts page views and referrers only. No cookies,
+     no cross-site tracking, no personal data, so no consent banner is needed.
+     Same-origin, so it satisfies the content security policy in vercel.json.
+     Does nothing when the file is opened from disk. -->
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
